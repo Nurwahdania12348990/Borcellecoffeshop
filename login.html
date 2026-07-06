@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Masuk - Borcelle Coffee Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <main class="login-page">
+    <div class="login-card">
+      <a href="index.html" class="brand login-brand">
+        <img src="logo.svg" alt="Logo Borcelle Coffee Shop" class="brand-logo">
+        <span class="brand-name">Borcelle Coffee Shop</span>
+      </a>
+
+      <p class="eyebrow" style="text-align:center;">Selamat Datang</p>
+      <h1 class="login-title">Masuk ke Akun Anda</h1>
+      <p class="login-sub">Masuk menggunakan akun yang sudah kamu daftarkan.</p>
+
+      <p class="login-success" id="registeredNotice" style="display:none;">Akun berhasil dibuat! Silakan masuk.</p>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <label class="login-label" for="username">Username</label>
+        <input type="text" id="username" class="login-input" placeholder="Masukkan username" autocomplete="username" required />
+
+        <label class="login-label" for="password">Password</label>
+        <input type="password" id="password" class="login-input" placeholder="Masukkan password" autocomplete="current-password" required />
+
+        <p class="login-error" id="loginError"></p>
+
+        <button type="submit" class="login-btn">Masuk</button>
+      </form>
+
+      <p class="login-hint">Belum punya akun? <a href="register.html" class="login-link">Daftar di sini</a></p>
+    </div>
+  </main>
+
+  <script>
+    // Jika sudah login, langsung arahkan ke beranda
+    (function () {
+      const raw = localStorage.getItem("borcelle_auth");
+      if (raw) {
+        try {
+          const session = JSON.parse(raw);
+          if (session && session.username) {
+            window.location.replace("index.html");
+          }
+        } catch (e) {}
+      }
+    })();
+
+    // Tampilkan notifikasi jika baru saja selesai daftar
+    if (window.location.search.includes("registered=1")) {
+      const notice = document.getElementById("registeredNotice");
+      if (notice) notice.style.display = "block";
+    }
+
+    function getAccounts() {
+      try {
+        const data = JSON.parse(localStorage.getItem("borcelle_accounts"));
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    const form = document.getElementById("loginForm");
+    const errorEl = document.getElementById("loginError");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorEl.textContent = "";
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!username || !password) {
+        errorEl.textContent = "Username dan password wajib diisi.";
+        return;
+      }
+
+      const accounts = getAccounts();
+
+      if (accounts.length === 0) {
+        errorEl.textContent = "Belum ada akun terdaftar. Silakan daftar terlebih dahulu.";
+        return;
+      }
+
+      const match = accounts.find(
+        (acc) =>
+          acc.username.toLowerCase() === username.toLowerCase() &&
+          acc.password === password
+      );
+
+      if (!match) {
+        errorEl.textContent = "Username atau password salah.";
+        return;
+      }
+
+      const session = {
+        username: match.username,
+        fullname: match.fullname || match.username,
+        loginAt: new Date().toISOString(),
+      };
+      localStorage.setItem("borcelle_auth", JSON.stringify(session));
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
